@@ -106,7 +106,15 @@ export const useEnterpriseEntries = (options: UseEnterpriseEntriesOptions = {}) 
     });
 
     const deleteEntryMutation = useMutation({
-        mutationFn: deleteInventoryEntry,
+        mutationFn: async (id: number) => {
+            const response = await deleteInventoryEntry(id);
+
+            if (!response || response.success === false) {
+                throw new Error(response?.message || 'No se pudo eliminar la entrada.');
+            }
+
+            return response;
+        },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['enterprise-entries'] });
             queryClient.invalidateQueries({ queryKey: ['enterprise-entries-statistics'] });
@@ -116,7 +124,15 @@ export const useEnterpriseEntries = (options: UseEnterpriseEntriesOptions = {}) 
     });
 
     const deletePaymentMutation = useMutation({
-        mutationFn: deleteEntryPaymentService,
+        mutationFn: async (paymentId: number) => {
+            const response = await deleteEntryPaymentService(paymentId);
+
+            if (!response || response.success === false) {
+                throw new Error(response?.message || 'No se pudo eliminar el pago.');
+            }
+
+            return response;
+        },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['enterprise-entries'] });
             queryClient.invalidateQueries({ queryKey: ['enterprise-entries-statistics'] });
@@ -211,6 +227,7 @@ export const useEnterpriseEntries = (options: UseEnterpriseEntriesOptions = {}) 
     const isMutating = createEntryMutation.isPending ||
         updateEntryMutation.isPending ||
         deleteEntryMutation.isPending ||
+        deletePaymentMutation.isPending ||
         updatePaymentMutation.isPending;
 
     return {

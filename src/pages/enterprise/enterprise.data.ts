@@ -102,6 +102,7 @@ export const enterpriseColumns: IColumns<IInventoryEntry>[] = [
             { label: 'Ver Pagos', icon: HiOutlineCash, className: 'text-green-600' },
             { label: 'Agregar Pago', icon: MdAddCard, className: 'text-blue-600' },
             { label: 'Editar Factura', icon: Edit, className: 'text-[#6f4e37]' },
+            { label: 'Eliminar Factura', icon: Trash2, className: 'text-red-600' },
             // { label: 'Editar Pago', icon: Edit, className: 'text-[#6f4e37]' },
             // { label: 'Eliminar Pago', icon: Trash2, className: 'text-red-400' },
         ]

@@ -104,6 +104,17 @@ export const Enterprise = () => {
             setEntrySelected(data);
             setTimeout(() => setOpenDialog(true), 0);
         }
+        if (action === 'Eliminar Factura') {
+            if (data.payments && data.payments.length > 0) {
+                toast.custom(<Snackbar success={false} message={"No se puede eliminar una factura con pagos asociados. Elimine primero los pagos."} />, {
+                    duration: 2500,
+                    position: 'bottom-center'
+                });
+                return;
+            }
+            setEntrySelected(data);
+            setTimeout(() => setOpenDeleteDialog(true), 0);
+        }
     };
 
     const getActionPayments = async (action: string, data: IInventoryEntryPayment) => {
@@ -138,11 +149,21 @@ export const Enterprise = () => {
     };
 
     const handleDelete = async () => {
-        if (entrySelected) {
-            await removeEntry(entrySelected.id);
+        if (!entrySelected) return;
+
+        try {
+            const response = await removeEntry(entrySelected.id);
+
+            if (!response || response.success === false) {
+                return;
+            }
+
+            setOpenDeleteDialog(false);
+            setOpenPaymentsListDialog(false);
+            setEntrySelected(null);
+        } catch {
+            // El interceptor ya notificó el error; el diálogo queda abierto.
         }
-        setOpenDeletePaymentDialog(false);
-        setEntrySelected(null);
     };
 
     const handleDeletePayment = async () => {
@@ -408,9 +429,12 @@ export const Enterprise = () => {
                     setOpen={setOpenDeleteDialog}
                     className="w-md"
                     label2=""
-                    label1="¿Deseas eliminar esta entrada?"
+                    label1={`¿Deseas eliminar la factura ${entrySelected?.controlNumber ? `N° ${entrySelected.controlNumber}` : ''}?`}
                     isEdit={true}
                 >
+                    <p className="text-center text-sm text-gray-500 mt-2">
+                        Se revertirá el stock de los productos de esta factura. Esta acción no se puede deshacer.
+                    </p>
                     <div className="flex items-center justify-center gap-8 mt-5">
                         <Button
                             onClick={() => setOpenDeleteDialog(false)}
